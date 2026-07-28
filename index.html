@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>레이어드 (Layered) — 데이터로 읽는 지역의 이야기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F5F0E6;
+    --gray: #D9D5CE;
+    --tan: #B8926A;
+    --tan-soft: #C9A87C;
+    --sepia: #3D3730;
+    --navy: #2C3E50;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--cream);
+    color: var(--sepia);
+    font-family: 'Noto Sans KR', sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  .wordmark {
+    font-family: 'Lora', serif;
+    font-weight: 600;
+  }
+
+  a { color: inherit; text-decoration: none; }
+
+  /* ---------- Nav ---------- */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 22px 6vw;
+    background: rgba(245, 240, 230, 0.9);
+    backdrop-filter: blur(6px);
+    z-index: 100;
+    border-bottom: 1px solid var(--gray);
+  }
+
+  .nav-brand { display: flex; align-items: center; gap: 10px; }
+  .nav-brand .wordmark { font-size: 20px; letter-spacing: 0.5px; }
+
+  .nav-links { display: flex; gap: 28px; font-size: 14px; }
+  .nav-links a { opacity: 0.75; transition: opacity 0.2s; }
+  .nav-links a:hover { opacity: 1; }
+
+  /* ---------- Symbol (3 layered rectangles) ---------- */
+  .symbol { width: 28px; height: 28px; position: relative; }
+  .symbol rect { }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 120px 6vw 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-symbol { width: 84px; height: 84px; margin-bottom: 28px; }
+
+  .hero h1 {
+    font-family: 'Lora', serif;
+    font-weight: 700;
+    font-size: clamp(40px, 8vw, 76px);
+    letter-spacing: 1px;
+    color: var(--sepia);
+    margin-bottom: 18px;
+  }
+
+  .hero .tagline {
+    font-size: clamp(15px, 2vw, 19px);
+    color: #6b6258;
+    max-width: 560px;
+    line-height: 1.7;
+    margin-bottom: 34px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 20px;
+    border: 1px solid var(--tan);
+    border-radius: 999px;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    color: var(--tan);
+    margin-bottom: 46px;
+  }
+
+  .badge .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--tan);
+    animation: pulse 1.8s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .social-row {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .social-btn {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 12px 22px;
+    background: var(--sepia);
+    color: var(--cream);
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    transition: transform 0.2s, background 0.2s;
+  }
+  .social-btn:hover { transform: translateY(-2px); background: var(--navy); }
+  .social-btn svg { width: 16px; height: 16px; fill: currentColor; }
+
+  /* ---------- Sections ---------- */
+  section.block {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 90px 6vw;
+  }
+
+  .eyebrow {
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--tan);
+    font-weight: 700;
+    margin-bottom: 14px;
+  }
+
+  h2 {
+    font-family: 'Lora', serif;
+    font-weight: 600;
+    font-size: clamp(26px, 4vw, 36px);
+    margin-bottom: 24px;
+    color: var(--sepia);
+  }
+
+  .lead {
+    font-size: 17px;
+    line-height: 1.9;
+    color: #4a4339;
+    max-width: 680px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 28px;
+    margin-top: 44px;
+  }
+
+  .card {
+    background: #fff;
+    border: 1px solid var(--gray);
+    border-radius: 12px;
+    padding: 28px 24px;
+  }
+
+  .card .num {
+    font-family: 'Lora', serif;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--tan);
+    margin-bottom: 12px;
+  }
+
+  .card h3 {
+    font-size: 17px;
+    margin-bottom: 10px;
+    color: var(--sepia);
+  }
+
+  .card p {
+    font-size: 14px;
+    line-height: 1.7;
+    color: #6b6258;
+  }
+
+  /* ---------- Locations strip ---------- */
+  .locations {
+    background: var(--sepia);
+    color: var(--cream);
+    padding: 90px 6vw;
+  }
+
+  .locations .inner { max-width: 880px; margin: 0 auto; }
+
+  .locations h2 { color: var(--cream); }
+  .locations .eyebrow { color: var(--tan-soft); }
+
+  .loc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1px;
+    margin-top: 40px;
+    background: rgba(245,240,230,0.15);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .loc-item {
+    background: var(--sepia);
+    padding: 30px 24px;
+  }
+
+  .loc-item .tag {
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: var(--tan-soft);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .loc-item .name {
+    font-family: 'Lora', serif;
+    font-size: 22px;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+
+  .loc-item p {
+    font-size: 13px;
+    line-height: 1.6;
+    color: rgba(245,240,230,0.7);
+  }
+
+  /* ---------- Footer ---------- */
+  footer {
+    padding: 50px 6vw 40px;
+    text-align: center;
+    border-top: 1px solid var(--gray);
+  }
+
+  footer .wordmark { font-size: 18px; margin-bottom: 10px; display: block; }
+
+  footer p {
+    font-size: 12px;
+    color: #9a9186;
+    line-height: 1.8;
+  }
+
+  @media (max-width: 640px) {
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">
+    <svg class="symbol" viewBox="0 0 32 32">
+      <rect x="4" y="16" width="20" height="10" fill="#F5F0E6" stroke="#3D3730" stroke-width="1"/>
+      <rect x="7" y="10" width="20" height="10" fill="#D9D5CE" stroke="#3D3730" stroke-width="1"/>
+      <rect x="10" y="4" width="20" height="10" fill="#B8926A" stroke="#3D3730" stroke-width="1"/>
+    </svg>
+    <span class="wordmark">Layered</span>
+  </div>
+  <div class="nav-links">
+    <a href="#about">소개</a>
+    <a href="#pilots">파일럿 소재</a>
+    <a href="#follow">팔로우</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <svg class="hero-symbol" viewBox="0 0 32 32">
+    <rect x="4" y="16" width="20" height="10" fill="#F5F0E6" stroke="#3D3730" stroke-width="0.6"/>
+    <rect x="7" y="10" width="20" height="10" fill="#D9D5CE" stroke="#3D3730" stroke-width="0.6"/>
+    <rect x="10" y="4" width="20" height="10" fill="#B8926A" stroke="#3D3730" stroke-width="0.6"/>
+  </svg>
+
+  <div class="badge"><span class="dot"></span>2026년 8월 파일럿 공개 예정</div>
+
+  <h1 class="wordmark">Layered</h1>
+  <p class="tagline">지도가 데이터 레이어를 겹겹이 쌓아 완성되듯,<br>지역을 여러 데이터 층위로 분석합니다.</p>
+
+  <div class="social-row">
+    <a class="social-btn" href="https://instagram.com/layered.map" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24"><path d="M12 2c2.7 0 3.05.01 4.12.06 1.06.05 1.79.22 2.43.47.66.26 1.21.6 1.76 1.15.55.55.89 1.1 1.15 1.76.25.64.42 1.37.47 2.43.05 1.07.06 1.42.06 4.12s-.01 3.05-.06 4.12c-.05 1.06-.22 1.79-.47 2.43a4.9 4.9 0 0 1-1.15 1.76 4.9 4.9 0 0 1-1.76 1.15c-.64.25-1.37.42-2.43.47-1.07.05-1.42.06-4.12.06s-3.05-.01-4.12-.06c-1.06-.05-1.79-.22-2.43-.47a4.9 4.9 0 0 1-1.76-1.15 4.9 4.9 0 0 1-1.15-1.76c-.25-.64-.42-1.37-.47-2.43C2.01 15.05 2 14.7 2 12s.01-3.05.06-4.12c.05-1.06.22-1.79.47-2.43.26-.66.6-1.21 1.15-1.76A4.9 4.9 0 0 1 5.44 2.54c.64-.25 1.37-.42 2.43-.47C8.95 2.01 9.3 2 12 2zm0 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 8.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4zm5.2-8.4a1.17 1.17 0 1 1 0-2.34 1.17 1.17 0 0 1 0 2.34z"/></svg>
+      인스타그램
+    </a>
+    <a class="social-btn" href="https://youtube.com/@layeredmap" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.5v-7l6.3 3.5z"/></svg>
+      유튜브
+    </a>
+    <a class="social-btn" href="https://tiktok.com/@layeredmap" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24"><path d="M16.6 5.8a4.6 4.6 0 0 1-3.8-4.3h-3.2v14.5a2.9 2.9 0 1 1-2.1-2.8v-3.3a6.1 6.1 0 1 0 5.3 6V9.4a7.8 7.8 0 0 0 4.5 1.4V7.6c-0.24 0-.48-.02-.7-.06z"/></svg>
+      틱톡
+    </a>
+  </div>
+</section>
+
+<section class="block" id="about">
+  <div class="eyebrow">About</div>
+  <h2>여행 경험을, 데이터로 다시 씁니다</h2>
+  <p class="lead">
+    레이어드는 일본 여행 경험을 소재로 한 데이터 기반 지역 분석 콘텐츠 채널입니다.
+    '여행 정보'가 아니라 '현상의 이유'를 파는 리서치 톤으로, 인구·상업·지가 등 공공 통계와
+    부동산 실거래가, SNS 트렌드를 교차 검증해 지역·상권이 변화하는 이유를 인포그래픽과 영상으로 풀어냅니다.
+    일본에서 시작해 국내 상권으로, 이후 해외로 천천히 확장합니다.
+  </p>
+
+  <div class="grid-3">
+    <div class="card">
+      <div class="num">01</div>
+      <h3>가설</h3>
+      <p>"왜 이 지역이 변했는가" 질문으로 소재를 프레이밍합니다.</p>
+    </div>
+    <div class="card">
+      <div class="num">02</div>
+      <h3>교차 검증</h3>
+      <p>RESAS·e-Stat·부동산정보라이브러리 등 최소 2개 이상 공식 소스로 대조합니다.</p>
+    </div>
+    <div class="card">
+      <div class="num">03</div>
+      <h3>구조화</h3>
+      <p>핵심 수치 3~5개와 해석을 인스타 카드뉴스·유튜브 영상으로 발행합니다.</p>
+    </div>
+  </div>
+</section>
+
+<section class="locations" id="pilots">
+  <div class="inner">
+    <div class="eyebrow">Pilot Series</div>
+    <h2>2026년 8~9월, 네 도시를 먼저 엽니다</h2>
+    <div class="loc-grid">
+      <div class="loc-item">
+        <div class="tag">Japan · Tokyo</div>
+        <div class="name">나카메구로</div>
+        <p>카페 상권과 벚꽃 명소가 인스타 성지가 되며 임대료·지가가 함께 오른 이야기</p>
+      </div>
+      <div class="loc-item">
+        <div class="tag">Korea · Seoul</div>
+        <div class="name">성수동</div>
+        <p>팝업스토어와 상업지가가 급등하며 강남을 넘어선 상권의 질주</p>
+      </div>
+      <div class="loc-item">
+        <div class="tag">Japan · Osaka</div>
+        <div class="name">오사카</div>
+        <p>엑스포와 재개발 기대감으로 2026년 집값 상승률이 뉴욕을 넘어선 도시</p>
+      </div>
+      <div class="loc-item">
+        <div class="tag">Korea · Seoul</div>
+        <div class="name">신촌</div>
+        <p>학령인구 감소로 대학가 상권이 재편되는, 성수동과 대비되는 이야기</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="follow">
+  <div class="eyebrow">Follow</div>
+  <h2>파일럿 발행 소식을 가장 먼저 받아보세요</h2>
+  <p class="lead" style="margin-bottom: 34px;">
+    2026년 8월 4주, 나카메구로·성수동 편으로 조용히 시작합니다.
+    9월부터는 오사카·신촌 편과 함께 본격적으로 공개돼요.
+  </p>
+  <div class="social-row" style="justify-content: flex-start;">
+    <a class="social-btn" href="https://instagram.com/layered.map" target="_blank" rel="noopener">인스타그램 팔로우</a>
+    <a class="social-btn" href="https://youtube.com/@layeredmap" target="_blank" rel="noopener">유튜브 구독</a>
+  </div>
+</section>
+
+<footer>
+  <span class="wordmark">Layered</span>
+  <p>
+    데이터 기반 지역·상권 분석 콘텐츠 · @layered.map / @layeredmap<br>
+    모든 데이터는 RESAS, e-Stat, 부동산정보라이브러리, 국토교통부 등 공식 출처를 표기해 사용합니다.
+  </p>
+</footer>
+
+</body>
+</html>
